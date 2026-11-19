@@ -10,5 +10,83 @@
       "PowerShell(git reset --hard:*)",
       "PowerShell(git clean -fd:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/start_session_guard.py\"",
+            "timeout": 90
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/workflow_session.py\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/tiles_reminder.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/workflow_session.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/workflow_session.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/workflow_session.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/workflow_session.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
   }
 }
