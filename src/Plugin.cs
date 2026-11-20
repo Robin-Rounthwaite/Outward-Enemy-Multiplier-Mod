@@ -27,6 +27,11 @@ namespace IncreasedEnemyCount
         internal static ConfigEntry<int> UniqueMultiplier;
         internal static ConfigEntry<int> BossMultiplier;
 
+        // Spawn chances (percent chance that each extra copy appears)
+        internal static ConfigEntry<int> StandardChance;
+        internal static ConfigEntry<int> UniqueChance;
+        internal static ConfigEntry<int> BossChance;
+
         // Advanced (only in the .cfg file, hidden from Config Manager)
         internal static ConfigEntry<int> MaxMultiplier;
 
@@ -93,6 +98,21 @@ namespace IncreasedEnemyCount
                 new AcceptableValueRange<int>(1, maxMult),
                 new ConfigurationManagerAttributes { Order = 80, DispName = "Bosses", ShowRangeAsPercent = false }));
 
+            const string CHANCE = " Each extra copy is rolled separately, so with 3x and 50% an enemy gets 0, 1 or 2 extra copies. " +
+                                  "100 = always (the multiplier is exact), 0 = never. Re-rolled every time an area loads.";
+            StandardChance = Config.Bind("Spawn chance", "StandardEnemies", 100, new ConfigDescription(
+                "Percent chance that each extra copy of a standard enemy appears." + CHANCE + NEXT_LOAD,
+                new AcceptableValueRange<int>(0, 100),
+                new ConfigurationManagerAttributes { Order = 100, DispName = "Standard enemies (% per copy)", ShowRangeAsPercent = false }));
+            UniqueChance = Config.Bind("Spawn chance", "UniqueEnemies", 100, new ConfigDescription(
+                "Percent chance that each extra copy of a unique enemy appears." + CHANCE + NEXT_LOAD,
+                new AcceptableValueRange<int>(0, 100),
+                new ConfigurationManagerAttributes { Order = 90, DispName = "Unique enemies (% per copy)", ShowRangeAsPercent = false }));
+            BossChance = Config.Bind("Spawn chance", "Bosses", 100, new ConfigDescription(
+                "Percent chance that each extra copy of a boss appears." + CHANCE + NEXT_LOAD,
+                new AcceptableValueRange<int>(0, 100),
+                new ConfigurationManagerAttributes { Order = 80, DispName = "Bosses (% per copy)", ShowRangeAsPercent = false }));
+
             RequireModOnAllPlayers = Config.Bind("Multiplayer", "RequireModOnAllPlayers", true, new ConfigDescription(
                 "Host only. If on, no extra enemies are added to an area while anyone in the session is missing this mod. " +
                 "Players without the mod can't see the extra enemies, but can still be hit by them.", null,
@@ -127,7 +147,7 @@ namespace IncreasedEnemyCount
 
             new Harmony(GUID).PatchAll(typeof(Patches));
 
-            Log.LogMessage($"{NAME} {VERSION} loaded. Standard x{StandardMultiplier.Value}, unique x{UniqueMultiplier.Value}, bosses x{BossMultiplier.Value}.");
+            Log.LogMessage($"{NAME} {VERSION} loaded. {EnemySettings.FromConfig()}.");
         }
     }
 }

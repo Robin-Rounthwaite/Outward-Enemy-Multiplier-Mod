@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New "Spawn chance" settings, one each for standard enemies, unique enemies and bosses: the % chance that each extra copy appears (default 100%, so nothing changes unless you lower it). Each copy is rolled separately, so 3x at 50% gives 0, 1 or 2 extra copies, re-rolled every time an area loads.
+- Co-op: all players need this version; everyone gets the same rolls.
+
 ## 1.2.3
 - Fixed: NPCs that are peaceful for story reasons no longer get hostile duplicates. Copies now follow what the game does to the original: if a script makes it peaceful (e.g. the slavers in Vendavel Fortress before you escape) or switches it off (e.g. the hostile Immaculate that is swapped for the friendly one), its copies are hidden, and they come back if it turns hostile or is switched on again.
 - Co-op: all players need 1.2.3.

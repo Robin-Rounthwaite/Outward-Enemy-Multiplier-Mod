@@ -48,6 +48,9 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 | Multipliers.StandardEnemies | 2 | total count of each standard enemy (1–10) |
 | Multipliers.UniqueEnemies | 2 | total count of each unique enemy (1–10) |
 | Multipliers.Bosses | 2 | total count of each boss (1–10) |
+| Spawn chance.StandardEnemies | 100 | % chance each extra standard copy appears, rolled per copy (0–100) |
+| Spawn chance.UniqueEnemies | 100 | % chance each extra unique copy appears (0–100) |
+| Spawn chance.Bosses | 100 | % chance each extra boss copy appears (0–100) |
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (Unity default 32); restart to apply |

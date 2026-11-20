@@ -48,6 +48,9 @@ Co-op support is new. If you run into problems, please report them with your `Be
 | Multipliers.StandardEnemies | 2 | total count of each standard enemy (1–10) |
 | Multipliers.UniqueEnemies | 2 | total count of each unique enemy (1–10) |
 | Multipliers.Bosses | 2 | total count of each boss (1–10) |
+| Spawn chance.StandardEnemies | 100 | % chance each extra standard copy appears, rolled per copy (0–100) |
+| Spawn chance.UniqueEnemies | 100 | % chance each extra unique copy appears (0–100) |
+| Spawn chance.Bosses | 100 | % chance each extra boss copy appears (0–100) |
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (vanilla 32, max 255); restart to apply |

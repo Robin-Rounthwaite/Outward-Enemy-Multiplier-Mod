@@ -101,6 +101,22 @@ namespace IncreasedEnemyCount
         internal void OnSceneUnloaded(Scene scene)
         {
             PurgeDeadRecords();
+
+            // Leaving an area: the host picks a new seed for the spawn-chance rolls, so the next area
+            // (or this one, re-entered) rolls differently. Done on unload rather than after copying,
+            // so the new seed reaches the other players before they finish loading the next area.
+            try
+            {
+                if (NetSync.IsHost && m_currentScene != null && scene.name == m_currentScene.SceneName)
+                {
+                    EnemySettings.NewRollSeed();
+                    NetSync.PublishConfigNow();
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not pick a new spawn-chance seed: {e.Message}");
+            }
         }
 
         private void ProcessScene(Scene scene)
@@ -176,12 +192,15 @@ namespace IncreasedEnemyCount
                     string name = SafeName(original);
                     float hp = SafeBaseMaxHealth(original);
                     var category = Classify(original, settings, out string how);
-                    int copies = how == "excluded" ? 0 : settings.CopiesFor(category);
+                    int maxCopies = how == "excluded" ? 0 : settings.CopiesFor(category);
+                    int copies = how == "excluded" ? 0 : settings.RollCopies(category, i);
+                    int chance = settings.ChanceFor(category);
 
                     if (Plugin.LogEachEnemy.Value)
                     {
+                        string rolled = maxCopies > 0 && chance < 100 ? $" (rolled at {chance}% each, up to {maxCopies})" : "";
                         Plugin.Log.LogInfo($"[{scene.name}] {name} | HP {hp:0} | faction {original.Faction} | " +
-                                           $"{category}{(how != null ? $" ({how})" : "")} | {copies} cop{(copies == 1 ? "y" : "ies")}" +
+                                           $"{category}{(how != null ? $" ({how})" : "")} | {copies} cop{(copies == 1 ? "y" : "ies")}{rolled}" +
                                            (original.gameObject.activeInHierarchy ? "" : " | currently inactive"));
                     }
 

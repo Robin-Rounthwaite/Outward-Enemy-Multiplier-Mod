@@ -23,7 +23,7 @@ namespace IncreasedEnemyCount
     /// </summary>
     internal static class NetSync
     {
-        public const string PROTOCOL = "5"; // bump whenever copies would come out differently (IDs, UIDs, order)
+        public const string PROTOCOL = "6"; // bump whenever copies would come out differently (IDs, UIDs, order)
 
         private const string KEY_CFG = "iec.cfg";
         private const string KEY_AREA = "iec.area";
@@ -122,6 +122,25 @@ namespace IncreasedEnemyCount
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not share enemy copy info with other players: {e.Message}");
+            }
+        }
+
+        /// <summary>Host: publish the current settings right away (e.g. after picking a new roll seed).</summary>
+        public static void PublishConfigNow()
+        {
+            if (!IsOnline || !PhotonNetwork.isMasterClient)
+                return;
+            try
+            {
+                var cfg = EnemySettings.FromConfig().Serialize();
+                if (cfg == s_lastPublishedCfg)
+                    return;
+                s_lastPublishedCfg = cfg;
+                PhotonNetwork.room.SetCustomProperties(new PhotonHashtable { { KEY_CFG, cfg } });
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not share settings with other players: {e.Message}");
             }
         }
 
