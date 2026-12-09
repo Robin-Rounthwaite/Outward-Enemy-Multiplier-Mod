@@ -35,7 +35,20 @@ More enemies in every encounter. Every bandit camp, hyena pack, dungeon, unique 
 - **Only the host's settings are used.** Other players' own settings don't matter in co-op.
 - **If anything doesn't match** between a player and the host (for example because of different mods), that player gets an on-screen notice. Leaving and re-entering the area will hopefully fix it.
 
-Co-op support is new. If you run into problems, please report them with your `BepInEx/LogOutput.log` attached. Either by making an issue on [Github](https://github.com/Robin-Rounthwaite/Outward-Enemy-Multiplier-Mod), or by posting a comment in my Workshop on the Outward Modding Community Discord.
+Co-op support is new. If you run into problems, please report them as described below.
+
+## Reporting co-op problems
+
+Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open Increased Enemy Count > Debug and click **Co-op problems?**.
+
+1. **Every player switches the tracker on.** Press F5, open Increased Enemy Count > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
+2. **Play until it happens.** When an enemy goes wrong, look at it (lock on to it if you can) and press **F8**. Every player's game saves a snapshot at the same moment. If someone's tracker is off, a message says who.
+3. **Write one or two sentences** about what you saw: which enemy, which area, and what was wrong.
+4. **Quit the game. Every player then sends two files** from their `BepInEx` folder: `MoreEnemies-desync.log` and `LogOutput.log`. In r2modman: Settings > Browse profile folder > BepInEx (or use the "Open the log folder" button in the game's guide). Send them **before you start the game again**: `LogOutput.log` is replaced every time the game starts.
+5. **Post the files and your sentences** as a comment in my Workshop on the Outward Modding Community Discord.
+6. **Switch the tracker off again** afterwards. It isn't needed for normal play.
+
+The logs only hold game and mod information: enemy positions, network IDs, your other mods and their versions, and the names players use in the session.
 
 # Settings
 
@@ -51,7 +64,9 @@ Co-op support is new. If you run into problems, please report them with your `Be
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (vanilla 32, max 255); restart to apply |
-| Debug.LogEachEnemy | true | per-enemy log lines |
+| Debug.DesyncTracker | false | for co-op problem reports: writes `BepInEx/MoreEnemies-desync.log` (see Reporting co-op problems) |
+| Debug.DesyncSnapshotKey | F8 | while the tracker is on: save a snapshot on every player's game |
+| Debug.LogEachEnemy | true | per-enemy log lines; .cfg only, always on while the tracker is on |
 | Advanced.MaxMultiplier | 10 | slider maximum, up to 100; .cfg only, restart to apply |
 
 ## Use of AI

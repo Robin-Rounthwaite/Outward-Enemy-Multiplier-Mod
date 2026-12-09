@@ -12,7 +12,7 @@ namespace IncreasedEnemyCount
     {
         public const string GUID = "catalysten.increasedenemycount";
         public const string NAME = "Increased Enemy Count";
-        public const string VERSION = "1.2.3";
+        public const string VERSION = "1.2.4";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;

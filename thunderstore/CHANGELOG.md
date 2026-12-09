@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+- New: a way to report co-op problems that gives me everything I need in one go. Press F5, open Increased Enemy Count > Debug and click **Co-op problems?** for the steps.
+- New Debug > **Desync tracker** setting (off by default). While on, it writes `BepInEx/MoreEnemies-desync.log` with the state of every extra enemy, and **F8** saves a snapshot on every player's game at the same moment.
+- "Log each enemy" moved to the .cfg file only; the desync tracker turns it on by itself.
+- Nothing changes in how enemies are copied. Co-op: 1.2.3 and 1.2.4 players can play together.
+
 ## 1.2.3
 - Fixed: NPCs that are peaceful for story reasons no longer get hostile duplicates. Copies now follow what the game does to the original: if a script makes it peaceful (e.g. the slavers in Vendavel Fortress before you escape) or switches it off (e.g. the hostile Immaculate that is swapped for the friendly one), its copies are hidden, and they come back if it turns hostile or is switched on again.
 - Co-op: all players need 1.2.3.
