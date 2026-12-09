@@ -112,6 +112,7 @@ namespace IncreasedEnemyCount
                 {
                     EnemySettings.NewRollSeed();
                     NetSync.PublishConfigNow();
+                    DesyncTracker.Event($"Left {scene.name}: new spawn-chance roll seed {EnemySettings.FromConfig().RollSeed} for the next area");
                 }
             }
             catch (Exception e)
@@ -160,7 +161,7 @@ namespace IncreasedEnemyCount
             if (!settings.AnyCopies)
             {
                 NetSync.PublishArea(scene.name, settings, candidates.Count, state.CopyCounts);
-                DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, no copies");
+                DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}, roll seed {settings.RollSeed}; {candidates.Count} enemies, no copies");
                 return;
             }
 
@@ -262,7 +263,7 @@ namespace IncreasedEnemyCount
                                   (skippedExcluded > 0 ? $", excluded by name: {skippedExcluded}" : "") + ".");
             if (outOfIDs > 0)
                 Plugin.Log.LogWarning($"[{scene.name}] Ran out of network IDs for this area: {outOfIDs} enemies weren't copied.");
-            DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, {cloned} copies, " +
+            DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}, roll seed {settings.RollSeed}; {candidates.Count} enemies, {cloned} copies, " +
                                                     $"{skippedExcluded} excluded, {outOfIDs} out of IDs, first ID owner {FirstCopyOwnerFor(scene)}");
         }
 
@@ -894,7 +895,7 @@ namespace IncreasedEnemyCount
                 Plugin.Log.LogWarning($"[{state.SceneName}] Matched the host's enemy copies: removed {removed} extra, {missing} copies are missing here.");
                 if (missing > 0)
                     NetSync.Notify($"{missing} of the host's extra enemies couldn't be created on your side, so they may be invisible to you. " +
-                                   "Make sure everyone uses the same game language and mods.");
+                                   "Make sure everyone uses the same game language, mods and More Enemies version.");
             }
         }
 

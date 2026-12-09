@@ -33,7 +33,7 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 
 - **Everyone needs the mod.** Each player's game announces that it has it. If someone doesn't, the host gets an on-screen notice, and with `RequireModOnAllPlayers` on (the default) no extra enemies are added to areas loaded while that player is in the session. Without the mod, a player can't see the copies but can still be hit by them.
 - **Only the host's settings count.** The host shares its settings with the session, and everyone else uses them instead of their own. A player joining mid-area uses the settings the host loaded that area with.
-- **Mismatch check.** The host shares which enemies it copied in each area. Each other player compares that with what their game made: extra copies are removed, and missing ones trigger an on-screen notice. Likely causes are a different game language (the wiki lists and keyword boxes match names) or mismatched mods.
+- **Mismatch check.** The host shares which enemies it copied in each area. Each other player compares that with what their game made: extra copies are removed, and missing ones trigger an on-screen notice. Likely causes are a different game language (the wiki lists and keyword boxes match names) or mismatched mods. With a spawn chance below 100%, the rolls come from a seed the host shares with the settings and renews each time it leaves an area; if a player's game rolled with a different seed, the same check removes its extra copies and reports the missing ones. The desync tracker's AREA line shows the seed each machine used.
 - Changing settings mid-session applies from the next area load for everyone.
 
 ## Reporting co-op problems (what players are asked to do)
