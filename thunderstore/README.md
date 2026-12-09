@@ -39,9 +39,9 @@ Co-op support is new. If you run into problems, please report them as described 
 
 ## Reporting co-op problems
 
-Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open Increased Enemy Count > Debug and click **Co-op problems?**.
+Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open More Enemies > Debug and click **Co-op problems?**.
 
-1. **Every player switches the tracker on.** Press F5, open Increased Enemy Count > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
+1. **Every player switches the tracker on.** Press F5, open More Enemies > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
 2. **Play until it happens.** When an enemy goes wrong, look at it (lock on to it if you can) and press **F8**. Every player's game saves a snapshot at the same moment. If someone's tracker is off, a message says who.
 3. **Write one or two sentences** about what you saw: which enemy, which area, and what was wrong.
 4. **Quit the game. Every player then sends two files** from their `BepInEx` folder: `MoreEnemies-desync.log` and `LogOutput.log`. In r2modman: Settings > Browse profile folder > BepInEx (or use the "Open the log folder" button in the game's guide). Send them **before you start the game again**: `LogOutput.log` is replaced every time the game starts.
@@ -61,6 +61,9 @@ The logs only hold game and mod information: enemy positions, network IDs, your 
 | Multipliers.StandardEnemies | 2 | total count of each standard enemy (1–10) |
 | Multipliers.UniqueEnemies | 2 | total count of each unique enemy (1–10) |
 | Multipliers.Bosses | 2 | total count of each boss (1–10) |
+| Spawn chance.StandardEnemies | 100 | % chance each extra standard copy appears, rolled per copy (0–100) |
+| Spawn chance.UniqueEnemies | 100 | % chance each extra unique copy appears (0–100) |
+| Spawn chance.Bosses | 100 | % chance each extra boss copy appears (0–100) |
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (vanilla 32, max 255); restart to apply |

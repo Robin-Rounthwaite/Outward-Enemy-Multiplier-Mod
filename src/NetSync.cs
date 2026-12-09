@@ -23,7 +23,7 @@ namespace IncreasedEnemyCount
     /// </summary>
     internal static class NetSync
     {
-        public const string PROTOCOL = "5"; // bump whenever copies would come out differently (IDs, UIDs, order)
+        public const string PROTOCOL = "6"; // bump whenever copies would come out differently (IDs, UIDs, order)
 
         private const string KEY_CFG = "iec.cfg";
         private const string KEY_AREA = "iec.area";
@@ -123,6 +123,25 @@ namespace IncreasedEnemyCount
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not share enemy copy info with other players: {e.Message}");
+            }
+        }
+
+        /// <summary>Host: publish the current settings right away (e.g. after picking a new roll seed).</summary>
+        public static void PublishConfigNow()
+        {
+            if (!IsOnline || !PhotonNetwork.isMasterClient)
+                return;
+            try
+            {
+                var cfg = EnemySettings.FromConfig().Serialize();
+                if (cfg == s_lastPublishedCfg)
+                    return;
+                s_lastPublishedCfg = cfg;
+                PhotonNetwork.room.SetCustomProperties(new PhotonHashtable { { KEY_CFG, cfg } });
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not share settings with other players: {e.Message}");
             }
         }
 
@@ -226,7 +245,7 @@ namespace IncreasedEnemyCount
                         continue;
 
                     s_warnedPlayers.Add(p.ID);
-                    string why = ver == null ? "doesn't have Increased Enemy Count" : "has an incompatible version of Increased Enemy Count";
+                    string why = ver == null ? $"doesn't have {Plugin.NAME}" : $"has an incompatible version of {Plugin.NAME}";
                     string then = Plugin.RequireModOnAllPlayers.Value
                         ? "Extra enemies will be skipped from the next area on."
                         : "They won't see the extra enemies in this area or later ones.";
@@ -249,7 +268,7 @@ namespace IncreasedEnemyCount
             {
                 var c = CharacterManager.Instance ? CharacterManager.Instance.GetFirstLocalCharacter() : null;
                 if (c && c.CharacterUI)
-                    c.CharacterUI.ShowInfoNotification("Increased Enemy Count: " + message);
+                    c.CharacterUI.ShowInfoNotification(Plugin.NAME + ": " + message);
             }
             catch { }
         }

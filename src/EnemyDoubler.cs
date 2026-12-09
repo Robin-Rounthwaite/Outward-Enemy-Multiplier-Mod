@@ -102,6 +102,23 @@ namespace IncreasedEnemyCount
         internal void OnSceneUnloaded(Scene scene)
         {
             PurgeDeadRecords();
+
+            // Leaving an area: the host picks a new seed for the spawn-chance rolls, so the next area
+            // (or this one, re-entered) rolls differently. Done on unload rather than after copying,
+            // so the new seed reaches the other players before they finish loading the next area.
+            try
+            {
+                if (NetSync.IsHost && m_currentScene != null && scene.name == m_currentScene.SceneName)
+                {
+                    EnemySettings.NewRollSeed();
+                    NetSync.PublishConfigNow();
+                    DesyncTracker.Event($"Left {scene.name}: new spawn-chance roll seed {EnemySettings.FromConfig().RollSeed} for the next area");
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not pick a new spawn-chance seed: {e.Message}");
+            }
         }
 
         private void ProcessScene(Scene scene)
@@ -123,7 +140,7 @@ namespace IncreasedEnemyCount
             var settings = NetSync.ResolveSettingsForScene(scene.name, out string settingsSource);
             if (settings == null)
             {
-                Plugin.Log.LogMessage($"[{scene.name}] The host doesn't have Increased Enemy Count - leaving enemies alone.");
+                Plugin.Log.LogMessage($"[{scene.name}] The host doesn't have {Plugin.NAME} - leaving enemies alone.");
                 m_currentScene = null;
                 return;
             }
@@ -133,7 +150,7 @@ namespace IncreasedEnemyCount
                 var missing = NetSync.PlayersWithoutMod();
                 if (missing.Count > 0)
                 {
-                    NetSync.Notify($"{string.Join(", ", missing.ToArray())} {(missing.Count == 1 ? "doesn't" : "don't")} have Increased Enemy Count, so no extra enemies were added in this area.");
+                    NetSync.Notify($"{string.Join(", ", missing.ToArray())} {(missing.Count == 1 ? "doesn't" : "don't")} have {Plugin.NAME}, so no extra enemies were added in this area.");
                     settings = settings.WithEnabled(false);
                 }
             }
@@ -144,7 +161,7 @@ namespace IncreasedEnemyCount
             if (!settings.AnyCopies)
             {
                 NetSync.PublishArea(scene.name, settings, candidates.Count, state.CopyCounts);
-                DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, no copies");
+                DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}, roll seed {settings.RollSeed}; {candidates.Count} enemies, no copies");
                 return;
             }
 
@@ -178,12 +195,15 @@ namespace IncreasedEnemyCount
                     string name = SafeName(original);
                     float hp = SafeBaseMaxHealth(original);
                     var category = Classify(original, settings, out string how);
-                    int copies = how == "excluded" ? 0 : settings.CopiesFor(category);
+                    int maxCopies = how == "excluded" ? 0 : settings.CopiesFor(category);
+                    int copies = how == "excluded" ? 0 : settings.RollCopies(category, i);
+                    int chance = settings.ChanceFor(category);
 
                     if (Plugin.LogEachEnemy.Value || Plugin.DesyncTracker.Value)
                     {
+                        string rolled = maxCopies > 0 && chance < 100 ? $" (rolled at {chance}% each, up to {maxCopies})" : "";
                         Plugin.Log.LogInfo($"[{scene.name}] {name} | HP {hp:0} | faction {original.Faction} | " +
-                                           $"{category}{(how != null ? $" ({how})" : "")} | {copies} cop{(copies == 1 ? "y" : "ies")}" +
+                                           $"{category}{(how != null ? $" ({how})" : "")} | {copies} cop{(copies == 1 ? "y" : "ies")}{rolled}" +
                                            (original.gameObject.activeInHierarchy ? "" : " | currently inactive"));
                     }
 
@@ -243,7 +263,7 @@ namespace IncreasedEnemyCount
                                   (skippedExcluded > 0 ? $", excluded by name: {skippedExcluded}" : "") + ".");
             if (outOfIDs > 0)
                 Plugin.Log.LogWarning($"[{scene.name}] Ran out of network IDs for this area: {outOfIDs} enemies weren't copied.");
-            DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, {cloned} copies, " +
+            DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}, roll seed {settings.RollSeed}; {candidates.Count} enemies, {cloned} copies, " +
                                                     $"{skippedExcluded} excluded, {outOfIDs} out of IDs, first ID owner {FirstCopyOwnerFor(scene)}");
         }
 
@@ -875,7 +895,7 @@ namespace IncreasedEnemyCount
                 Plugin.Log.LogWarning($"[{state.SceneName}] Matched the host's enemy copies: removed {removed} extra, {missing} copies are missing here.");
                 if (missing > 0)
                     NetSync.Notify($"{missing} of the host's extra enemies couldn't be created on your side, so they may be invisible to you. " +
-                                   "Make sure everyone uses the same game language and mods.");
+                                   "Make sure everyone uses the same game language, mods and More Enemies version.");
             }
         }
 

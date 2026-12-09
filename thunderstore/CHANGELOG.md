@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- New "Spawn chance" settings, one each for standard enemies, unique enemies and bosses: the % chance that each extra copy appears (default 100%, so nothing changes unless you lower it). Each copy is rolled separately, so 3x at 50% gives 0, 1 or 2 extra copies, re-rolled every time an area loads.
+- Co-op: all players need 1.3.0 (1.2.x players can't join a 1.3.0 host or the other way round). Everyone gets the same rolls.
+- The F5 settings window now lists the mod as **More Enemies**, matching its name here. Your settings carry over.
+- You can now clear a number box in F5 and type a new number; it's checked when you leave the box instead of snapping to the minimum while you type.
+
 ## 1.2.4
 - New: a way to report co-op problems that gives me everything I need in one go. Press F5, open Increased Enemy Count > Debug and click **Co-op problems?** for the steps.
 - New Debug > **Desync tracker** setting (off by default). While on, it writes `BepInEx/MoreEnemies-desync.log` with the state of every extra enemy, and **F8** saves a snapshot on every player's game at the same moment.

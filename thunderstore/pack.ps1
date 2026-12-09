@@ -1,4 +1,4 @@
-# Builds the Thunderstore upload zip for Increased Enemy Count.
+# Builds the Thunderstore upload zip for More Enemies.
 #
 # Usage (from anywhere):   powershell -ExecutionPolicy Bypass -File thunderstore\pack.ps1
 #

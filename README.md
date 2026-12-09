@@ -1,4 +1,4 @@
-# Increased Enemy Count (Outward Definitive Edition)
+# More Enemies (Outward Definitive Edition)
 
 BepInEx 5 plugin that multiplies the number of enemies in every encounter, with separate multipliers for standard enemies, unique enemies and bosses (all x2 by default).
 
@@ -33,14 +33,14 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 
 - **Everyone needs the mod.** Each player's game announces that it has it. If someone doesn't, the host gets an on-screen notice, and with `RequireModOnAllPlayers` on (the default) no extra enemies are added to areas loaded while that player is in the session. Without the mod, a player can't see the copies but can still be hit by them.
 - **Only the host's settings count.** The host shares its settings with the session, and everyone else uses them instead of their own. A player joining mid-area uses the settings the host loaded that area with.
-- **Mismatch check.** The host shares which enemies it copied in each area. Each other player compares that with what their game made: extra copies are removed, and missing ones trigger an on-screen notice. Likely causes are a different game language (the wiki lists and keyword boxes match names) or mismatched mods.
+- **Mismatch check.** The host shares which enemies it copied in each area. Each other player compares that with what their game made: extra copies are removed, and missing ones trigger an on-screen notice. Likely causes are a different game language (the wiki lists and keyword boxes match names) or mismatched mods. With a spawn chance below 100%, the rolls come from a seed the host shares with the settings and renews each time it leaves an area; if a player's game rolled with a different seed, the same check removes its extra copies and reports the missing ones. The desync tracker's AREA line shows the seed each machine used.
 - Changing settings mid-session applies from the next area load for everyone.
 
 ## Reporting co-op problems (what players are asked to do)
 
-Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open Increased Enemy Count > Debug and click **Co-op problems?**.
+Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open More Enemies > Debug and click **Co-op problems?**.
 
-1. **Every player switches the tracker on.** Press F5, open Increased Enemy Count > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
+1. **Every player switches the tracker on.** Press F5, open More Enemies > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
 2. **Play until it happens.** When an enemy goes wrong, look at it (lock on to it if you can) and press **F8**. Every player's game saves a snapshot at the same moment. If someone's tracker is off, a message says who.
 3. **Write one or two sentences** about what you saw: which enemy, which area, and what was wrong.
 4. **Quit the game. Every player then sends two files** from their `BepInEx` folder: `MoreEnemies-desync.log` and `LogOutput.log`. In r2modman: Settings > Browse profile folder > BepInEx (or use the "Open the log folder" button in the game's guide). Send them **before you start the game again**: `LogOutput.log` is replaced every time the game starts.
@@ -63,6 +63,9 @@ How the tracker works and what it logs: `src/DesyncTracker.cs`; the in-game guid
 | Multipliers.StandardEnemies | 2 | total count of each standard enemy (1–10) |
 | Multipliers.UniqueEnemies | 2 | total count of each unique enemy (1–10) |
 | Multipliers.Bosses | 2 | total count of each boss (1–10) |
+| Spawn chance.StandardEnemies | 100 | % chance each extra standard copy appears, rolled per copy (0–100) |
+| Spawn chance.UniqueEnemies | 100 | % chance each extra unique copy appears (0–100) |
+| Spawn chance.Bosses | 100 | % chance each extra boss copy appears (0–100) |
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (Unity default 32); restart to apply |
