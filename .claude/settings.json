@@ -39,6 +39,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/test_handoff_guard.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "python \"T:/Outward Modding/More Enemies/.claude/hooks/tiles_reminder.py\"",
             "timeout": 15
           }
