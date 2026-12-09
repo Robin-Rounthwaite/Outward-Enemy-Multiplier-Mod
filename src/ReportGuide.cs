@@ -51,10 +51,10 @@ namespace IncreasedEnemyCount
                 float h = Mathf.Min(640f, Screen.height - 40f);
                 var rect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
                 GUI.depth = -1000;
-                // Opaque background, so the F5 window behind doesn't show through.
-                GUI.Box(rect, GUIContent.none);
-                GUI.Box(rect, GUIContent.none);
-                GUI.ModalWindow(WINDOW_ID, rect, DrawWindow, "More Enemies: reporting co-op problems");
+                EnsureStyles();
+                // Solid background, so nothing behind the window shows through the text.
+                GUI.DrawTexture(rect, m_solid);
+                GUI.ModalWindow(WINDOW_ID, rect, DrawWindow, "More Enemies: reporting co-op problems", m_window);
             }
             catch (Exception e)
             {
@@ -63,11 +63,36 @@ namespace IncreasedEnemyCount
             }
         }
 
+        private Texture2D m_solid;
+        private GUIStyle m_window;
+
+        private void EnsureStyles()
+        {
+            if (!m_solid)
+            {
+                m_solid = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
+                m_solid.SetPixel(0, 0, new Color(0.12f, 0.12f, 0.13f, 1f));
+                m_solid.Apply();
+                m_window = null;
+            }
+            if (m_window == null)
+            {
+                m_window = new GUIStyle(GUI.skin.window);
+                m_window.normal.background = m_solid;
+                m_window.onNormal.background = m_solid;
+                m_window.focused.background = m_solid;
+                m_window.onFocused.background = m_solid;
+                m_window.normal.textColor = m_window.onNormal.textColor = Color.white;
+            }
+            if (m_text == null)
+            {
+                m_text = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 15 };
+                m_text.normal.textColor = new Color(0.93f, 0.93f, 0.93f, 1f);
+            }
+        }
+
         private void DrawWindow(int id)
         {
-            if (m_text == null)
-                m_text = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 15 };
-
             m_scroll = GUILayout.BeginScrollView(m_scroll);
             GUILayout.Label(Text(), m_text);
             GUILayout.EndScrollView();

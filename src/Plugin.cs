@@ -115,8 +115,9 @@ namespace IncreasedEnemyCount
                 new ConfigurationManagerAttributes { Order = 90, DispName = "Max audible sounds (restart)", ShowRangeAsPercent = false }));
 
             LogEachEnemy = Config.Bind("Debug", "LogEachEnemy", true, new ConfigDescription(
-                "Write one line per enemy to the BepInEx log (name, health, type and how many copies). Useful for checking the boss and unique lists.", null,
-                new ConfigurationManagerAttributes { Order = 100, DispName = "Log each enemy" }));
+                "Write one line per enemy to the BepInEx log (name, health, type and how many copies). Useful for checking the boss and unique lists. " +
+                "Always on while the desync tracker is on. Only in the .cfg file, not in the F5 menu.", null,
+                new ConfigurationManagerAttributes { Browsable = false }));
             InspectEnemies = Config.Bind("Debug", "InspectEnemies", "", new ConfigDescription(
                 "For troubleshooting. Comma-separated keywords: matching enemies get a detailed report in the BepInEx log when " +
                 "their area loads, and every change in the state of the original and its copies is logged while you play. " +
@@ -127,7 +128,8 @@ namespace IncreasedEnemyCount
                 new ConfigurationManagerAttributes { Order = 85, DispName = "Co-op problems?", CustomDrawer = ReportGuide.DrawButton, HideDefaultButton = true }));
             DesyncTracker = Config.Bind("Debug", "DesyncTracker", false, new ConfigDescription(
                 "For reporting co-op problems. While on, writes BepInEx/" + IncreasedEnemyCount.DesyncTracker.FILE_NAME +
-                " with the state of every extra enemy: at each area load, whenever one looks wrong, and when you press the snapshot key. " +
+                " with the state of every extra enemy: at each area load, whenever one looks wrong, and when you press the snapshot key, " +
+                "and writes one line per enemy to the BepInEx log. " +
                 "Turn it on for every player, play until an enemy goes wrong, press the snapshot key while you can see it, " +
                 "then send the file from every player's game (the 'Co-op problems?' button above explains each step). " +
                 "Takes effect immediately. Leave off normally.", null,

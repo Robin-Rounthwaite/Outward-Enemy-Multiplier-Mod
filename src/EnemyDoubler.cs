@@ -180,7 +180,7 @@ namespace IncreasedEnemyCount
                     var category = Classify(original, settings, out string how);
                     int copies = how == "excluded" ? 0 : settings.CopiesFor(category);
 
-                    if (Plugin.LogEachEnemy.Value)
+                    if (Plugin.LogEachEnemy.Value || Plugin.DesyncTracker.Value)
                     {
                         Plugin.Log.LogInfo($"[{scene.name}] {name} | HP {hp:0} | faction {original.Faction} | " +
                                            $"{category}{(how != null ? $" ({how})" : "")} | {copies} cop{(copies == 1 ? "y" : "ies")}" +
