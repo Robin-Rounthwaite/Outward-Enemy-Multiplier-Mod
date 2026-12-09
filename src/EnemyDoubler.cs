@@ -140,7 +140,7 @@ namespace IncreasedEnemyCount
             var settings = NetSync.ResolveSettingsForScene(scene.name, out string settingsSource);
             if (settings == null)
             {
-                Plugin.Log.LogMessage($"[{scene.name}] The host doesn't have Increased Enemy Count - leaving enemies alone.");
+                Plugin.Log.LogMessage($"[{scene.name}] The host doesn't have {Plugin.NAME} - leaving enemies alone.");
                 m_currentScene = null;
                 return;
             }
@@ -150,7 +150,7 @@ namespace IncreasedEnemyCount
                 var missing = NetSync.PlayersWithoutMod();
                 if (missing.Count > 0)
                 {
-                    NetSync.Notify($"{string.Join(", ", missing.ToArray())} {(missing.Count == 1 ? "doesn't" : "don't")} have Increased Enemy Count, so no extra enemies were added in this area.");
+                    NetSync.Notify($"{string.Join(", ", missing.ToArray())} {(missing.Count == 1 ? "doesn't" : "don't")} have {Plugin.NAME}, so no extra enemies were added in this area.");
                     settings = settings.WithEnabled(false);
                 }
             }

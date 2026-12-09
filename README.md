@@ -1,4 +1,4 @@
-# Increased Enemy Count (Outward Definitive Edition)
+# More Enemies (Outward Definitive Edition)
 
 BepInEx 5 plugin that multiplies the number of enemies in every encounter, with separate multipliers for standard enemies, unique enemies and bosses (all x2 by default).
 
@@ -38,9 +38,9 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 
 ## Reporting co-op problems (what players are asked to do)
 
-Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open Increased Enemy Count > Debug and click **Co-op problems?**.
+Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open More Enemies > Debug and click **Co-op problems?**.
 
-1. **Every player switches the tracker on.** Press F5, open Increased Enemy Count > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
+1. **Every player switches the tracker on.** Press F5, open More Enemies > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
 2. **Play until it happens.** When an enemy goes wrong, look at it (lock on to it if you can) and press **F8**. Every player's game saves a snapshot at the same moment. If someone's tracker is off, a message says who.
 3. **Write one or two sentences** about what you saw: which enemy, which area, and what was wrong.
 4. **Quit the game. Every player then sends two files** from their `BepInEx` folder: `MoreEnemies-desync.log` and `LogOutput.log`. In r2modman: Settings > Browse profile folder > BepInEx (or use the "Open the log folder" button in the game's guide). Send them **before you start the game again**: `LogOutput.log` is replaced every time the game starts.

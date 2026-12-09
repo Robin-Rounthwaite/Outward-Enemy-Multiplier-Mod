@@ -245,7 +245,7 @@ namespace IncreasedEnemyCount
                         continue;
 
                     s_warnedPlayers.Add(p.ID);
-                    string why = ver == null ? "doesn't have Increased Enemy Count" : "has an incompatible version of Increased Enemy Count";
+                    string why = ver == null ? $"doesn't have {Plugin.NAME}" : $"has an incompatible version of {Plugin.NAME}";
                     string then = Plugin.RequireModOnAllPlayers.Value
                         ? "Extra enemies will be skipped from the next area on."
                         : "They won't see the extra enemies in this area or later ones.";
@@ -268,7 +268,7 @@ namespace IncreasedEnemyCount
             {
                 var c = CharacterManager.Instance ? CharacterManager.Instance.GetFirstLocalCharacter() : null;
                 if (c && c.CharacterUI)
-                    c.CharacterUI.ShowInfoNotification("Increased Enemy Count: " + message);
+                    c.CharacterUI.ShowInfoNotification(Plugin.NAME + ": " + message);
             }
             catch { }
         }
