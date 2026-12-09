@@ -122,11 +122,15 @@ namespace IncreasedEnemyCount
                 "their area loads, and every change in the state of the original and its copies is logged while you play. " +
                 "Leave empty normally.", null,
                 new ConfigurationManagerAttributes { Order = 90, DispName = "Inspect enemies (keywords)" }));
+            Config.Bind("Debug", "ReportGuide", "", new ConfigDescription(
+                "Not a setting: in the F5 menu this is a button that shows how to send a useful report about co-op problems.", null,
+                new ConfigurationManagerAttributes { Order = 85, DispName = "Co-op problems?", CustomDrawer = ReportGuide.DrawButton, HideDefaultButton = true }));
             DesyncTracker = Config.Bind("Debug", "DesyncTracker", false, new ConfigDescription(
                 "For reporting co-op problems. While on, writes BepInEx/" + IncreasedEnemyCount.DesyncTracker.FILE_NAME +
                 " with the state of every extra enemy: at each area load, whenever one looks wrong, and when you press the snapshot key. " +
                 "Turn it on for every player, play until an enemy goes wrong, press the snapshot key while you can see it, " +
-                "then send the file from every player's game. Takes effect immediately. Leave off normally.", null,
+                "then send the file from every player's game (the 'Co-op problems?' button above explains each step). " +
+                "Takes effect immediately. Leave off normally.", null,
                 new ConfigurationManagerAttributes { Order = 80, DispName = "Desync tracker" }));
             DesyncSnapshotKey = Config.Bind("Debug", "DesyncSnapshotKey", new KeyboardShortcut(KeyCode.F8), new ConfigDescription(
                 "While the desync tracker is on, press this to save a full snapshot of every extra enemy to the log.", null,
@@ -143,6 +147,7 @@ namespace IncreasedEnemyCount
             AudioVoiceLimit.Apply(MaxAudibleSounds.Value);
 
             m_doubler = gameObject.AddComponent<EnemyDoubler>();
+            gameObject.AddComponent<ReportGuide>();
 
             SceneManager.sceneLoaded += m_doubler.OnSceneLoaded;
             SceneManager.sceneUnloaded += m_doubler.OnSceneUnloaded;
