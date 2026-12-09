@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace IncreasedEnemyCount
@@ -11,7 +12,7 @@ namespace IncreasedEnemyCount
     {
         public const string GUID = "catalysten.increasedenemycount";
         public const string NAME = "Increased Enemy Count";
-        public const string VERSION = "1.2.3";
+        public const string VERSION = "1.2.4";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -48,6 +49,10 @@ namespace IncreasedEnemyCount
         // Debug
         internal static ConfigEntry<bool> LogEachEnemy;
         internal static ConfigEntry<string> InspectEnemies;
+        internal static ConfigEntry<bool> DesyncTracker;
+        internal static ConfigEntry<KeyboardShortcut> DesyncSnapshotKey;
+        internal static ConfigEntry<float> DesyncTrackerInterval;
+        internal static ConfigEntry<float> DesyncTrackerThreshold;
 
         private EnemyDoubler m_doubler;
 
@@ -130,17 +135,41 @@ namespace IncreasedEnemyCount
                 new ConfigurationManagerAttributes { Order = 90, DispName = "Max audible sounds (restart)", ShowRangeAsPercent = false }));
 
             LogEachEnemy = Config.Bind("Debug", "LogEachEnemy", true, new ConfigDescription(
-                "Write one line per enemy to the BepInEx log (name, health, type and how many copies). Useful for checking the boss and unique lists.", null,
-                new ConfigurationManagerAttributes { Order = 100, DispName = "Log each enemy" }));
+                "Write one line per enemy to the BepInEx log (name, health, type and how many copies). Useful for checking the boss and unique lists. " +
+                "Always on while the desync tracker is on. Only in the .cfg file, not in the F5 menu.", null,
+                new ConfigurationManagerAttributes { Browsable = false }));
             InspectEnemies = Config.Bind("Debug", "InspectEnemies", "", new ConfigDescription(
                 "For troubleshooting. Comma-separated keywords: matching enemies get a detailed report in the BepInEx log when " +
                 "their area loads, and every change in the state of the original and its copies is logged while you play. " +
                 "Leave empty normally.", null,
                 new ConfigurationManagerAttributes { Order = 90, DispName = "Inspect enemies (keywords)" }));
+            Config.Bind("Debug", "ReportGuide", "", new ConfigDescription(
+                "Not a setting: in the F5 menu this is a button that shows how to send a useful report about co-op problems.", null,
+                new ConfigurationManagerAttributes { Order = 85, DispName = "Co-op problems?", CustomDrawer = ReportGuide.DrawButton, HideDefaultButton = true }));
+            DesyncTracker = Config.Bind("Debug", "DesyncTracker", false, new ConfigDescription(
+                "For reporting co-op problems. While on, writes BepInEx/" + IncreasedEnemyCount.DesyncTracker.FILE_NAME +
+                " with the state of every extra enemy: at each area load, whenever one looks wrong, and when you press the snapshot key, " +
+                "and writes one line per enemy to the BepInEx log. " +
+                "Turn it on for every player, play until an enemy goes wrong, press the snapshot key while you can see it, " +
+                "then send the file from every player's game (the 'Co-op problems?' button above explains each step). " +
+                "Takes effect immediately. Leave off normally.", null,
+                new ConfigurationManagerAttributes { Order = 80, DispName = "Desync tracker" }));
+            DesyncSnapshotKey = Config.Bind("Debug", "DesyncSnapshotKey", new KeyboardShortcut(KeyCode.F8), new ConfigDescription(
+                "While the desync tracker is on, press this to save a full snapshot of every extra enemy to the log.", null,
+                new ConfigurationManagerAttributes { Order = 70, DispName = "Desync snapshot key" }));
+            DesyncTrackerInterval = Config.Bind("Debug", "DesyncTrackerInterval", 2f, new ConfigDescription(
+                "How often (seconds) the desync tracker checks the extra enemies for problems.",
+                new AcceptableValueRange<float>(0.5f, 30f),
+                new ConfigurationManagerAttributes { Order = 60, DispName = "Desync check every (s)", ShowRangeAsPercent = false, IsAdvanced = true }));
+            DesyncTrackerThreshold = Config.Bind("Debug", "DesyncTrackerThreshold", 3f, new ConfigDescription(
+                "How far (metres) an enemy's body may be from where the game thinks it is before the desync tracker logs it.",
+                new AcceptableValueRange<float>(1f, 20f),
+                new ConfigurationManagerAttributes { Order = 50, DispName = "Desync distance (m)", ShowRangeAsPercent = false, IsAdvanced = true }));
 
             AudioVoiceLimit.Apply(MaxAudibleSounds.Value);
 
             m_doubler = gameObject.AddComponent<EnemyDoubler>();
+            gameObject.AddComponent<ReportGuide>();
 
             SceneManager.sceneLoaded += m_doubler.OnSceneLoaded;
             SceneManager.sceneUnloaded += m_doubler.OnSceneUnloaded;

@@ -36,6 +36,21 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 - **Mismatch check.** The host shares which enemies it copied in each area. Each other player compares that with what their game made: extra copies are removed, and missing ones trigger an on-screen notice. Likely causes are a different game language (the wiki lists and keyword boxes match names) or mismatched mods.
 - Changing settings mid-session applies from the next area load for everyone.
 
+## Reporting co-op problems (what players are asked to do)
+
+Is an extra enemy acting strangely in co-op? For example, its body stands still while its health bar moves around, or you can't hit it. One session's logs are enough to find the cause, **if every player follows these steps.** The same steps are in the game: press F5, open Increased Enemy Count > Debug and click **Co-op problems?**.
+
+1. **Every player switches the tracker on.** Press F5, open Increased Enemy Count > Debug and switch on **Desync tracker**. The host and every other player, all of you: one side's log isn't enough. Do it **before** you travel to the area where it happens.
+2. **Play until it happens.** When an enemy goes wrong, look at it (lock on to it if you can) and press **F8**. Every player's game saves a snapshot at the same moment. If someone's tracker is off, a message says who.
+3. **Write one or two sentences** about what you saw: which enemy, which area, and what was wrong.
+4. **Quit the game. Every player then sends two files** from their `BepInEx` folder: `MoreEnemies-desync.log` and `LogOutput.log`. In r2modman: Settings > Browse profile folder > BepInEx (or use the "Open the log folder" button in the game's guide). Send them **before you start the game again**: `LogOutput.log` is replaced every time the game starts.
+5. **Post the files and your sentences** as a comment in my Workshop on the Outward Modding Community Discord.
+6. **Switch the tracker off again** afterwards. It isn't needed for normal play.
+
+The logs only hold game and mod information: enemy positions, network IDs, your other mods and their versions, and the names players use in the session.
+
+How the tracker works and what it logs: `src/DesyncTracker.cs`; the in-game guide is `src/ReportGuide.cs` (keep its steps and this section in step). The causes it is meant to tell apart: `docs/desync-review.md`.
+
 ## Config
 `BepInEx/config/catalysten.increasedenemycount.cfg` in the r2modman profile, created on first launch. Changes apply on the next area load.
 
@@ -54,7 +69,9 @@ Every player's game makes the copies itself, in exactly the same way: same enemi
 | Multiplayer.RequireModOnAllPlayers | true | host only: skip copies while anyone lacks the mod |
 | Audio.PrioritizeMusic | true | stop music cutting out when many enemies make noise |
 | Audio.MaxAudibleSounds | 128 | sounds audible at once (Unity default 32); restart to apply |
-| Debug.LogEachEnemy | true | per-enemy log lines |
+| Debug.DesyncTracker | false | for co-op problem reports: writes `BepInEx/MoreEnemies-desync.log` (see Reporting co-op problems) |
+| Debug.DesyncSnapshotKey | F8 | while the tracker is on: save a snapshot on every player's game |
+| Debug.LogEachEnemy | true | per-enemy log lines; .cfg only, always on while the tracker is on |
 
 ## Building
 Needs the .NET SDK (any version that can build `net472` SDK-style projects, e.g. .NET 6/8).

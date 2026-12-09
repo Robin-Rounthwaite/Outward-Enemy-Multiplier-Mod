@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
@@ -159,6 +160,7 @@ namespace IncreasedEnemyCount
             if (!settings.AnyCopies)
             {
                 NetSync.PublishArea(scene.name, settings, candidates.Count, state.CopyCounts);
+                DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, no copies");
                 return;
             }
 
@@ -196,7 +198,7 @@ namespace IncreasedEnemyCount
                     int copies = how == "excluded" ? 0 : settings.RollCopies(category, i);
                     int chance = settings.ChanceFor(category);
 
-                    if (Plugin.LogEachEnemy.Value)
+                    if (Plugin.LogEachEnemy.Value || Plugin.DesyncTracker.Value)
                     {
                         string rolled = maxCopies > 0 && chance < 100 ? $" (rolled at {chance}% each, up to {maxCopies})" : "";
                         Plugin.Log.LogInfo($"[{scene.name}] {name} | HP {hp:0} | faction {original.Faction} | " +
@@ -260,6 +262,8 @@ namespace IncreasedEnemyCount
                                   (skippedExcluded > 0 ? $", excluded by name: {skippedExcluded}" : "") + ".");
             if (outOfIDs > 0)
                 Plugin.Log.LogWarning($"[{scene.name}] Ran out of network IDs for this area: {outOfIDs} enemies weren't copied.");
+            DesyncTracker.AreaProcessed(scene.name, $"settings from {settingsSource}: {settings}; {candidates.Count} enemies, {cloned} copies, " +
+                                                    $"{skippedExcluded} excluded, {outOfIDs} out of IDs, first ID owner {FirstCopyOwnerFor(scene)}");
         }
 
         // ------------------------------------------------------------------ filtering
@@ -732,8 +736,9 @@ namespace IncreasedEnemyCount
                         r.HiddenWhilePeaceful = false;
                         if (original.gameObject.activeSelf && original.Alive && !r.Clone.gameObject.activeSelf)
                         {
-                            r.Clone.transform.position = original.transform.position +
-                                ComputeOffset(original.transform, r.CopyIndex, r.TotalCopies, r.Spacing);
+                            Vector3 to = original.transform.position + ComputeOffset(original.transform, r.CopyIndex, r.TotalCopies, r.Spacing);
+                            DesyncTracker.Teleport(r.Clone, to, "original turned hostile again");
+                            r.Clone.transform.position = to;
                             r.Clone.transform.rotation = original.transform.rotation;
                             r.Clone.gameObject.SetActive(true);
                         }
@@ -813,6 +818,23 @@ namespace IncreasedEnemyCount
 
             MirrorActivation();
             EnemyInspector.Tick();
+            DesyncTracker.Tick();
+        }
+
+        internal struct CopyInfo
+        {
+            public string Scene;
+            public int CandidateIndex;
+            public int CopyIndex;
+            public Character Original;
+            public Character Clone;
+        }
+
+        /// <summary>For the desync tracker: every copy this machine made, grouped by original.</summary>
+        internal void GetCopies(List<CopyInfo> into)
+        {
+            foreach (var r in m_records)
+                into.Add(new CopyInfo { Scene = r.SceneName, CandidateIndex = r.CandidateIndex, CopyIndex = r.CopyIndex, Original = r.Original, Clone = r.Clone });
         }
 
         /// <summary>
@@ -830,6 +852,8 @@ namespace IncreasedEnemyCount
 
             state.Reconciled = true;
 
+            DesyncTracker.Event($"Host's copy list received: host has {hostCandidates} enemies here, this machine {state.CandidateCount}; " +
+                                $"host copies {string.Join(",", hostCounts.Select(kv => kv.Key + ":" + kv.Value).ToArray())}");
             if (hostCandidates != state.CandidateCount)
             {
                 NetSync.Notify($"Your copy of this area doesn't match the host's ({state.CandidateCount} enemies here, " +
@@ -864,6 +888,7 @@ namespace IncreasedEnemyCount
                     missing += kv.Value - mine;
             }
 
+            DesyncTracker.Event($"Matched the host's copies: removed {removed} extra here, {missing} missing here.");
             if (removed > 0 || missing > 0)
             {
                 Plugin.Log.LogWarning($"[{state.SceneName}] Matched the host's enemy copies: removed {removed} extra, {missing} copies are missing here.");
@@ -908,6 +933,7 @@ namespace IncreasedEnemyCount
                     try
                     {
                         Vector3 pos = r.Original.transform.position + ComputeOffset(r.Original.transform, r.CopyIndex, r.TotalCopies, r.Spacing);
+                        DesyncTracker.Teleport(r.Clone, pos, "original was switched on");
                         r.Clone.transform.position = pos;
                         r.Clone.transform.rotation = r.Original.transform.rotation;
                         r.Clone.gameObject.SetActive(true);

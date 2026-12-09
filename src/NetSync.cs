@@ -118,6 +118,7 @@ namespace IncreasedEnemyCount
                     { KEY_AREA, sceneName + SEP + used.Serialize() },
                     { KEY_MANIFEST, manifest.ToString() },
                 });
+                DesyncTracker.Event($"Published this area's copies for the other players: {manifest}");
             }
             catch (Exception e)
             {

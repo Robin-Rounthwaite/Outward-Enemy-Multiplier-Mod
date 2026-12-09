@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 - New "Spawn chance" settings, one each for standard enemies, unique enemies and bosses: the % chance that each extra copy appears (default 100%, so nothing changes unless you lower it). Each copy is rolled separately, so 3x at 50% gives 0, 1 or 2 extra copies, re-rolled every time an area loads.
-- Co-op: all players need this version; everyone gets the same rolls.
+- Co-op: all players need 1.3.0 (1.2.x players can't join a 1.3.0 host or the other way round). Everyone gets the same rolls.
+
+## 1.2.4
+- New: a way to report co-op problems that gives me everything I need in one go. Press F5, open Increased Enemy Count > Debug and click **Co-op problems?** for the steps.
+- New Debug > **Desync tracker** setting (off by default). While on, it writes `BepInEx/MoreEnemies-desync.log` with the state of every extra enemy, and **F8** saves a snapshot on every player's game at the same moment.
+- "Log each enemy" moved to the .cfg file only; the desync tracker turns it on by itself.
+- Nothing changes in how enemies are copied. Co-op: 1.2.3 and 1.2.4 players can play together.
 
 ## 1.2.3
 - Fixed: NPCs that are peaceful for story reasons no longer get hostile duplicates. Copies now follow what the game does to the original: if a script makes it peaceful (e.g. the slavers in Vendavel Fortress before you escape) or switches it off (e.g. the hostile Immaculate that is swapped for the friendly one), its copies are hidden, and they come back if it turns hostile or is switched on again.
